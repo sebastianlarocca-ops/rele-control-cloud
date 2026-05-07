@@ -1,7 +1,15 @@
 {
   "name": "rele-control-cloud",
   "version": "1.0.0",
+  "scripts": {
+    "lint": "eslint api/**/*.js",
+    "lint:fix": "eslint --fix api/**/*.js",
+    "validate": "node scripts/validate.js"
+  },
   "dependencies": {
     "mqtt": "^5.3.4"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
   }
 }
