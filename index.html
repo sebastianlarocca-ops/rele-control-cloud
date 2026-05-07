@@ -98,10 +98,9 @@
 
   <script>
     // ── Configuration ────────────────────────────────────────────────────────
-    // Replace these two values with your actual Railway URL and secret token.
-    // In production you'd inject these via Vercel environment variables
-    // using a build step, but for a simple static deploy you set them here.
-    const BACKEND_URL = 'https://YOUR_RAILWAY_APP.railway.app';
+    // Frontend and API are on the same Vercel domain, so no base URL needed.
+    // API_SECRET must match the environment variable set in Vercel dashboard.
+    const BACKEND_URL = '';
     const API_SECRET  = 'YOUR_API_SECRET';
 
     // ── Send command ─────────────────────────────────────────────────────────
@@ -114,7 +113,7 @@
       statusEl.className = 'status';
 
       try {
-        const res = await fetch(`${BACKEND_URL}/${device}`, {
+        const res = await fetch(`${BACKEND_URL}/api/${device}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
