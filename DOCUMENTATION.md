@@ -156,6 +156,66 @@ Browser ──(x-api-secret header)──► Vercel fn ──(mqtt credentials)�
 
 ---
 
+## Hardware Inventory
+
+### Microcontrollers & Boards
+| Component | Notes |
+|---|---|
+| NodeMCU ESP8266 | Currently used in this project |
+| Arduino UNO R3 | Available for standalone projects |
+
+### Actuators
+| Component | Notes |
+|---|---|
+| 2-channel relay module | Currently wired (lamp D1, motor D2) |
+| 1-channel relay module | Spare |
+| DC gear motor (TT motor, yellow) | Used as "motor" in this project |
+| 28BYJ-48 stepper motor | Requires ULN2003 driver |
+| SG90 servo motor | Includes horn/arm bag |
+| L298N dual motor driver | For DC/stepper motor control |
+| ULN2003 stepper driver board | For 28BYJ-48 |
+
+### Sensors
+| Component | Notes |
+|---|---|
+| HC-SR04 ultrasonic distance sensor | 2-40cm range |
+| PIR motion sensor | HC-SR501 |
+| DHT11 temperature & humidity sensor | ×2 |
+| MFRC522 RFID reader | Includes card + key fob |
+| Rain / water sensor | Analog + digital output |
+| KY-038 sound / microphone sensor | |
+
+### Displays & Output
+| Component | Notes |
+|---|---|
+| LCD 16×2 display | I²C or parallel |
+| 8×8 LED dot matrix | MAX7219 likely |
+| 4-digit 7-segment display | TM1637 |
+| Single-digit 7-segment display | Common cathode |
+| IR remote control | 38kHz, 21-key |
+
+### Input
+| Component | Notes |
+|---|---|
+| 4×4 keypad matrix | |
+| Joystick module (KY-023) | Analog X/Y + button |
+| Tactile push buttons | ×2 loose |
+
+### Passives & Misc
+| Component | Notes |
+|---|---|
+| Large breadboard (830 pt) | |
+| Small breadboard (half-size) | |
+| Battery holder (2×AA) | |
+| NPN transistor | |
+| Electrolytic capacitor | |
+| Potentiometer / trimmer | |
+| Heat sinks | ×2 |
+| Pin headers | Various strips |
+| HC-05/HC-06 Bluetooth module | Serial UART |
+
+---
+
 ## ESP8266 Firmware
 
 See [`firmware/rele_control_mqtt.ino`](firmware/rele_control_mqtt.ino).
