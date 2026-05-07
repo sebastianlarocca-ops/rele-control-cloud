@@ -189,39 +189,33 @@ You'll use these values as `MQTT_HOST`, `MQTT_USER`, `MQTT_PASS` in Railway.
 
 ---
 
-## Step 2 — Backend (Railway)
+## Step 2 — Deploy to Vercel (frontend + backend together)
 
-See [`backend/index.js`](backend/index.js) for the full source.
+Everything lives in one Vercel project. The frontend is `index.html` at the root.
+The backend is a set of serverless functions in the `api/` folder.
 
-### What it does
-- Runs an Express HTTP server
-- Exposes two endpoints: `POST /lamp` and `POST /motor`
-- Each endpoint validates the `x-api-secret` header
-- On valid request, publishes an MQTT message to the broker
+### What serverless functions mean
+Unlike a traditional server that runs 24/7, Vercel serverless functions:
+- Spin up on demand when a request arrives
+- Execute, publish the MQTT message, and shut down
+- Cost nothing when idle — perfect for infrequent button presses
 
-### How to deploy
-1. Push the `backend/` folder to a GitHub repo
-2. Go to [https://railway.app](https://railway.app) → New Project → Deploy from GitHub
-3. Select your repo
-4. Go to **Variables** tab and add all env vars from the table above
-5. Railway gives you a public URL like `https://your-app.railway.app`
-
----
-
-## Step 3 — Frontend (Vercel)
-
-See [`frontend/index.html`](frontend/index.html) for the full source.
-
-### What it does
-- A simple HTML page with 4 buttons (Lamp ON/OFF, Motor ON/OFF)
-- Each button sends a `POST` request to the backend with the secret token
+### API routes
+| File | Route | What it does |
+|---|---|---|
+| `api/lamp.js` | `POST /api/lamp` | Publishes ON/OFF to `home/lamp` |
+| `api/motor.js` | `POST /api/motor` | Publishes ON/OFF to `home/motor` |
+| `api/health.js` | `GET /api/health` | Returns `{"status":"ok"}` |
 
 ### How to deploy
-1. Push the `frontend/` folder to a GitHub repo (can be same repo)
+1. Push repo to GitHub
 2. Go to [https://vercel.com](https://vercel.com) → New Project → Import from GitHub
-3. Set the root directory to `frontend/`
-4. Add environment variables: `BACKEND_URL` and `API_SECRET`
-5. Vercel gives you a public URL like `https://your-app.vercel.app`
+3. Select `rele-control-cloud`, leave root directory as default
+4. Go to **Settings → Environment Variables** and add all 5 variables
+5. Go to **Deployments** → Redeploy
+
+### Live URL
+https://rele-control-cloud.vercel.app
 
 ---
 
