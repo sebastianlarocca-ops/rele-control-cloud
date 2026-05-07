@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relay Control</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 32px;
+      color: #222;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      color: #444;
+      margin-bottom: 16px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      flex: 1;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-on  { background: #22c55e; color: white; }
+    .btn-off { background: #ef4444; color: white; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #888;
+      min-height: 18px;
+    }
+
+    .status.error { color: #ef4444; }
+    .status.ok    { color: #22c55e; }
+  </style>
+</head>
+<body>
+
+  <h1>Relay Control</h1>
+
+  <div class="card">
+    <h2>Lamp</h2>
+    <div class="buttons">
+      <button class="btn-on"  onclick="send('lamp', 'ON')">ON</button>
+      <button class="btn-off" onclick="send('lamp', 'OFF')">OFF</button>
+    </div>
+    <div class="status" id="status-lamp"></div>
+  </div>
+
+  <div class="card">
+    <h2>Motor</h2>
+    <div class="buttons">
+      <button class="btn-on"  onclick="send('motor', 'ON')">ON</button>
+      <button class="btn-off" onclick="send('motor', 'OFF')">OFF</button>
+    </div>
+    <div class="status" id="status-motor"></div>
+  </div>
+
+  <script>
+    // ── Configuration ────────────────────────────────────────────────────────
+    // Replace these two values with your actual Railway URL and secret token.
+    // In production you'd inject these via Vercel environment variables
+    // using a build step, but for a simple static deploy you set them here.
+    const BACKEND_URL = 'https://YOUR_RAILWAY_APP.railway.app';
+    const API_SECRET  = 'YOUR_API_SECRET';
+
+    // ── Send command ─────────────────────────────────────────────────────────
+    async function send(device, state) {
+      const statusEl = document.getElementById(`status-${device}`);
+      const buttons  = document.querySelectorAll('button');
+
+      buttons.forEach(b => b.disabled = true);
+      statusEl.textContent = 'Sending…';
+      statusEl.className = 'status';
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/${device}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-secret': API_SECRET,
+          },
+          body: JSON.stringify({ state }),
+        });
+
+        if (res.ok) {
+          statusEl.textContent = `Turned ${state}`;
+          statusEl.className = 'status ok';
+        } else {
+          const data = await res.json();
+          statusEl.textContent = `Error: ${data.error}`;
+          statusEl.className = 'status error';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Could not reach backend';
+        statusEl.className = 'status error';
+      } finally {
+        buttons.forEach(b => b.disabled = false);
+      }
+    }
+  </script>
+
+</body>
+</html>

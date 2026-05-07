@@ -1,0 +1,15 @@
+{
+  "name": "rele-control-backend",
+  "version": "1.0.0",
+  "description": "Backend API for ESP8266 relay control via MQTT",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mqtt": "^5.3.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1"
+  }
+}
