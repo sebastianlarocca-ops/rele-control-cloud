@@ -1,143 +1,1021 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Relay Control</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HOME.OS // Tactical Home Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&family=Major+Mono+Display&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { font: inherit; cursor: pointer; border: none; background: none; }
 
-    body {
-      font-family: sans-serif;
-      background: #f0f0f0;
+    html, body {
+      background: #050604;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    #root {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ── CRT / Tactical Sci-Fi Design System ── */
+    @import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&family=Major+Mono+Display&family=Orbitron:wght@400;500;700;900&display=swap');
+
+    :root {
+      --crt-bg: #050604;
+      --crt-bg-2: #0a0d08;
+      --crt-bg-panel: #0c1108;
+      --crt-graphite: #14180f;
+      --crt-line: #1f2a14;
+      --crt-line-2: #2c3a18;
+      --crt-line-bright: #3a4d20;
+      --crt-green: #d7ff00;
+      --crt-green-2: #a7c800;
+      --crt-green-dim: #5d6c1e;
+      --crt-green-deep: #2c3a0a;
+      --crt-amber: #ffb000;
+      --crt-amber-dim: #8a5d00;
+      --crt-cyan: #5ef0ff;
+      --crt-cyan-dim: #1f5862;
+      --crt-red: #ff3b2f;
+      --crt-red-dim: #6a1410;
+      --crt-text: #d7ff00;
+      --crt-text-dim: #7a8a3a;
+      --crt-text-faint: #45521e;
+      --crt-text-mute: #2c3414;
+      --mono: 'Share Tech Mono', 'IBM Plex Mono', monospace;
+      --term: 'VT323', 'Share Tech Mono', monospace;
+      --display: 'Orbitron', 'Major Mono Display', monospace;
+    }
+
+    .crt {
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 30%, rgba(215,255,0,0.04), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(94,240,255,0.025), transparent 70%),
+        var(--crt-bg);
+      color: var(--crt-text);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .crt::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255,255,255,0.018) 0px,
+          rgba(255,255,255,0.018) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          to right,
+          rgba(0,0,0,0.06) 0px,
+          rgba(0,0,0,0.06) 1px,
+          transparent 1px,
+          transparent 2px
+        );
+      mix-blend-mode: overlay;
+      animation: crt-jitter 8s steps(1) infinite;
+    }
+    .crt::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 101;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.55) 90%, rgba(0,0,0,0.85) 100%);
+    }
+
+    .crt-haze {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      background:
+        linear-gradient(180deg,
+          transparent 0%,
+          rgba(215,255,0,0.025) 35%,
+          transparent 36%,
+          transparent 100%);
+      background-size: 100% 200%;
+      animation: crt-band 14s linear infinite;
+      mix-blend-mode: screen;
+    }
+
+    .crt-noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 98;
+      opacity: 0.35;
+      mix-blend-mode: screen;
+      background-image:
+        radial-gradient(circle at 22% 14%, rgba(215,255,0,0.6) 0.5px, transparent 0.6px),
+        radial-gradient(circle at 78% 31%, rgba(255,176,0,0.5) 0.5px, transparent 0.6px),
+        radial-gradient(circle at 41% 67%, rgba(94,240,255,0.4) 0.5px, transparent 0.6px),
+        radial-gradient(circle at 88% 88%, rgba(215,255,0,0.4) 0.4px, transparent 0.5px),
+        radial-gradient(circle at 12% 92%, rgba(255,59,47,0.5) 0.4px, transparent 0.5px);
+      background-size: 100% 100%;
+    }
+
+    .crt-aberr { text-shadow:
+      0.5px 0 0 rgba(255,59,47,0.18),
+     -0.5px 0 0 rgba(94,240,255,0.18),
+      0 0 1px rgba(215,255,0,0.5),
+      0 0 6px rgba(215,255,0,0.35); }
+
+    @keyframes crt-band { 0% { background-position: 0 -100%; } 100% { background-position: 0 200%; } }
+    @keyframes crt-jitter {
+      0%, 92%, 100% { transform: translate(0,0); }
+      93% { transform: translate(0.3px, -0.3px); }
+      94% { transform: translate(-0.4px, 0.2px); }
+      95% { transform: translate(0.2px, 0.4px); }
+      96%, 99% { transform: translate(0,0); }
+    }
+    @keyframes crt-blink {
+      0%, 60% { opacity: 1; }
+      62% { opacity: 0.2; }
+      64%, 100% { opacity: 1; }
+    }
+    @keyframes crt-flicker {
+      0%, 100% { opacity: 1; }
+      46% { opacity: 1; } 47% { opacity: 0.85; } 48% { opacity: 1; }
+      82% { opacity: 1; } 83% { opacity: 0.75; } 84% { opacity: 1; }
+    }
+    @keyframes crt-pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    @keyframes crt-scan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(200%); }
+    }
+    @keyframes crt-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .crt-screen {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 1;
+      padding-bottom: 60px;
+    }
+    .crt-screen::-webkit-scrollbar { display: none; }
+    .crt-screen { scrollbar-width: none; }
+
+    .crt-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px 5px;
+      border-bottom: 1px solid var(--crt-line);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--crt-text-dim);
+      background:
+        linear-gradient(to bottom, rgba(215,255,0,0.04), transparent 50%),
+        linear-gradient(to bottom, #0c1108, #050604);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 0 var(--crt-line), 0 6px 12px rgba(0,0,0,0.6);
+    }
+    .crt-topbar .grp { display: flex; align-items: center; gap: 8px; }
+    .crt-topbar .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--crt-green);
+      box-shadow: 0 0 6px var(--crt-green), 0 0 12px rgba(215,255,0,0.4);
+      animation: crt-blink 3.4s infinite;
+    }
+    .crt-topbar .dot.amber { background: var(--crt-amber); box-shadow: 0 0 6px var(--crt-amber); }
+    .crt-topbar .dot.red   { background: var(--crt-red); box-shadow: 0 0 6px var(--crt-red); }
+
+    .crt-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 6px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--crt-text-dim);
+    }
+    .crt-section::before {
+      content: '';
+      width: 8px; height: 8px;
+      border: 1px solid var(--crt-green);
+      background: var(--crt-green);
+      box-shadow: 0 0 4px var(--crt-green);
+      flex: 0 0 auto;
+    }
+    .crt-section::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, var(--crt-line-2), transparent);
+    }
+    .crt-section .num { color: var(--crt-text-faint); font-size: 8px; letter-spacing: 0.1em; }
+
+    .crt-panel {
+      border: 1px solid var(--crt-line-2);
+      background:
+        linear-gradient(180deg, rgba(215,255,0,0.04) 0%, transparent 8%, transparent 92%, rgba(0,0,0,0.4) 100%),
+        linear-gradient(135deg, rgba(215,255,0,0.025), transparent 50%),
+        var(--crt-bg-panel);
+      position: relative;
+      box-shadow:
+        inset 0 1px 0 rgba(215,255,0,0.06),
+        inset 0 0 24px rgba(0,0,0,0.6),
+        0 1px 0 rgba(0,0,0,0.6);
+    }
+    .crt-panel.bracketed::before,
+    .crt-panel.bracketed::after {
+      content: '';
+      position: absolute;
+      width: 8px; height: 8px;
+      border-color: var(--crt-green);
+      border-style: solid;
+    }
+    .crt-panel.bracketed::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+    .crt-panel.bracketed::after  { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+    .crt-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--crt-line);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--crt-text-dim);
+      background: linear-gradient(to bottom, rgba(215,255,0,0.04), transparent);
+    }
+    .crt-panel-head .id { color: var(--crt-text-faint); font-size: 8px; }
+    .crt-panel-head .right { display: flex; gap: 6px; align-items: center; }
+
+    .crt-panel-body { padding: 8px; }
+
+    .crt-glow       { color: var(--crt-green); text-shadow: 0 0 1px rgba(215,255,0,0.6), 0 0 6px rgba(215,255,0,0.35); }
+    .crt-glow-amber { color: var(--crt-amber); text-shadow: 0 0 6px rgba(255,176,0,0.4); }
+    .crt-glow-red   { color: var(--crt-red);   text-shadow: 0 0 6px rgba(255,59,47,0.4); }
+    .crt-glow-cyan  { color: var(--crt-cyan);  text-shadow: 0 0 6px rgba(94,240,255,0.4); }
+
+    .crt-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(215,255,0,0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(215,255,0,0.05) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .crt-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid var(--crt-line-2);
+      background: linear-gradient(to top, #0a0d08, #050604);
+      z-index: 50;
+    }
+    .crt-tab {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 40px 20px;
-      min-height: 100vh;
+      gap: 3px;
+      padding: 8px 2px 10px;
+      font-size: 7px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--crt-text-faint);
+      border-right: 1px solid var(--crt-line);
+      position: relative;
+    }
+    .crt-tab:last-child { border-right: none; }
+    .crt-tab.active {
+      color: var(--crt-green);
+      background: linear-gradient(to top, rgba(215,255,0,0.08), transparent);
+    }
+    .crt-tab.active::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 8%; right: 8%;
+      height: 2px;
+      background: var(--crt-green);
+      box-shadow: 0 0 6px var(--crt-green);
+    }
+    .crt-tab svg { width: 16px; height: 16px; }
+
+    .crt-bar {
+      height: 6px;
+      background: var(--crt-graphite);
+      border: 1px solid var(--crt-line);
+      position: relative;
+      overflow: hidden;
+    }
+    .crt-bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(to right, var(--crt-green-dim), var(--crt-green));
+      box-shadow: 0 0 6px rgba(215,255,0,0.5);
+      position: relative;
+    }
+    .crt-bar > i::after {
+      content: '';
+      position: absolute; right: -1px; top: -2px;
+      width: 2px; height: calc(100% + 4px);
+      background: var(--crt-green);
+      box-shadow: 0 0 8px var(--crt-green);
     }
 
-    h1 {
-      font-size: 1.6rem;
-      margin-bottom: 32px;
-      color: #222;
+    .crt-segbar { display: flex; gap: 2px; height: 8px; }
+    .crt-segbar > i { flex: 1; background: var(--crt-graphite); border-top: 1px solid var(--crt-line); }
+    .crt-segbar > i.on   { background: var(--crt-green); box-shadow: 0 0 4px var(--crt-green); }
+    .crt-segbar > i.warn { background: var(--crt-amber); box-shadow: 0 0 4px var(--crt-amber); }
+
+    .crt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      font-size: 8px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid var(--crt-line-2);
+      color: var(--crt-text-dim);
+      background: rgba(215,255,0,0.03);
+    }
+    .crt-tag.on   { color: var(--crt-green); border-color: var(--crt-green-dim); background: rgba(215,255,0,0.08); }
+    .crt-tag.warn { color: var(--crt-amber); border-color: var(--crt-amber-dim); background: rgba(255,176,0,0.06); }
+    .crt-tag.err  { color: var(--crt-red);   border-color: var(--crt-red-dim);   background: rgba(255,59,47,0.06); }
+
+    .crt-led {
+      width: 6px; height: 6px;
+      background: var(--crt-green);
+      box-shadow: 0 0 5px var(--crt-green), inset 0 0 1px #000;
+      display: inline-block;
+    }
+    .crt-led.off  { background: var(--crt-text-mute); box-shadow: none; }
+    .crt-led.warn { background: var(--crt-amber); box-shadow: 0 0 5px var(--crt-amber); }
+    .crt-led.red  { background: var(--crt-red); box-shadow: 0 0 5px var(--crt-red); }
+
+    .crt-switch {
+      display: inline-flex;
+      width: 44px; height: 18px;
+      border: 1px solid var(--crt-line-2);
+      background: var(--crt-graphite);
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .crt-switch::before {
+      content: '';
+      position: absolute; left: 1px; top: 1px; bottom: 1px;
+      width: 18px;
+      background: var(--crt-text-mute);
+      transition: all 0.18s;
+    }
+    .crt-switch.on::before { left: 23px; background: var(--crt-green); box-shadow: 0 0 6px var(--crt-green); }
+    .crt-switch::after  { content: 'OFF'; position: absolute; right: 4px; top: 2px; font-size: 7px; letter-spacing: 0.1em; color: var(--crt-text-faint); }
+    .crt-switch.on::after { content: 'ON'; left: 4px; right: auto; color: var(--crt-bg); font-weight: 700; }
+
+    .crt-readout {
+      font-family: var(--term);
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--crt-green);
+      text-shadow: 0 0 2px rgba(215,255,0,0.7), 0 0 8px rgba(215,255,0,0.45);
+    }
+    .crt-readout .unit {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--crt-text-dim);
+      text-shadow: none;
+      letter-spacing: 0.18em;
+      margin-left: 4px;
     }
 
-    .card {
-      background: white;
-      border-radius: 16px;
-      padding: 28px 24px;
-      width: 100%;
-      max-width: 360px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    .crt-kicker {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--crt-text-faint);
     }
 
-    .card h2 {
-      font-size: 1.1rem;
-      color: #444;
-      margin-bottom: 16px;
-    }
-
-    .buttons {
-      display: flex;
-      gap: 12px;
-    }
-
-    button {
-      flex: 1;
-      padding: 16px;
-      font-size: 1rem;
-      font-weight: bold;
-      border: none;
-      border-radius: 10px;
+    .crt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border: 1px solid var(--crt-green-dim);
+      color: var(--crt-green);
+      background: rgba(215,255,0,0.05);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: background 0.12s;
     }
+    .crt-btn:hover:not(:disabled) { background: rgba(215,255,0,0.14); }
+    .crt-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .crt-btn.danger { border-color: var(--crt-red-dim); color: var(--crt-red); background: rgba(255,59,47,0.05); }
+    .crt-btn.danger:hover:not(:disabled) { background: rgba(255,59,47,0.12); }
+    .crt-btn.amber  { border-color: var(--crt-amber-dim); color: var(--crt-amber); background: rgba(255,176,0,0.05); }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .crt-corners { position: relative; }
+    .crt-corners > i { position: absolute; width: 6px; height: 6px; border: 1px solid var(--crt-green); }
+    .crt-corners > i.tl { top: 2px; left: 2px; border-width: 1px 0 0 1px; }
+    .crt-corners > i.tr { top: 2px; right: 2px; border-width: 1px 1px 0 0; }
+    .crt-corners > i.bl { bottom: 2px; left: 2px; border-width: 0 0 1px 1px; }
+    .crt-corners > i.br { bottom: 2px; right: 2px; border-width: 0 1px 1px 0; }
 
-    .btn-on  { background: #22c55e; color: white; }
-    .btn-off { background: #ef4444; color: white; }
+    .crt-log { font-family: var(--mono); font-size: 9px; line-height: 1.5; color: var(--crt-text-dim); }
+    .crt-log .ts { color: var(--crt-text-faint); margin-right: 6px; }
+    .crt-log .ok { color: var(--crt-green); }
+    .crt-log .wn { color: var(--crt-amber); }
+    .crt-log .er { color: var(--crt-red); }
 
-    .status {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: #888;
-      min-height: 18px;
-    }
+    .crt-flicker { animation: crt-flicker 6s infinite; }
+    .crt-pulse   { animation: crt-pulse 2.4s ease-in-out infinite; }
 
-    .status.error { color: #ef4444; }
-    .status.ok    { color: #22c55e; }
+    .crt-marquee { overflow: hidden; white-space: nowrap; }
+    .crt-marquee > span { display: inline-block; animation: crt-marquee 30s linear infinite; padding-right: 40px; }
   </style>
 </head>
 <body>
+  <div id="root"></div>
 
-  <h1>Relay Control</h1>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
-  <div class="card">
-    <h2>Lamp</h2>
-    <div class="buttons">
-      <button class="btn-on"  onclick="send('lamp', 'ON')">ON</button>
-      <button class="btn-off" onclick="send('lamp', 'OFF')">OFF</button>
-    </div>
-    <div class="status" id="status-lamp"></div>
-  </div>
+  <script type="text/babel">
+    const { useState } = React;
 
-  <div class="card">
-    <h2>Motor</h2>
-    <div class="buttons">
-      <button class="btn-on"  onclick="send('motor', 'ON')">ON</button>
-      <button class="btn-off" onclick="send('motor', 'OFF')">OFF</button>
-    </div>
-    <div class="status" id="status-motor"></div>
-  </div>
-
-  <script>
-    // ── Configuration ────────────────────────────────────────────────────────
-    // Frontend and API are on the same Vercel domain, so no base URL needed.
-    // API_SECRET must match the environment variable set in Vercel dashboard.
+    // ── API config (unchanged from original) ─────────────────────────────────
     const BACKEND_URL = '';
     const API_SECRET  = 'IoT_house_846';
 
-    // ── Send command ─────────────────────────────────────────────────────────
-    async function send(device, state) {
-      const statusEl = document.getElementById(`status-${device}`);
-      const buttons  = document.querySelectorAll('button');
+    // ── CRT Shared Components ────────────────────────────────────────────────
 
-      buttons.forEach(b => b.disabled = true);
-      statusEl.textContent = 'Sending…';
-      statusEl.className = 'status';
+    const TopBar = () => (
+      <div className="crt-topbar">
+        <div className="grp">
+          <span className="dot"></span>
+          <span className="crt-glow crt-aberr">HOME.OS</span>
+          <span style={{color:'var(--crt-text-faint)'}}>v3.14.7</span>
+        </div>
+        <div className="grp" style={{gap:14}}>
+          <span style={{color:'var(--crt-cyan)'}}>NODE_04</span>
+          <span className="crt-glow crt-flicker">NOMINAL</span>
+        </div>
+      </div>
+    );
 
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/${device}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-secret': API_SECRET,
-          },
-          body: JSON.stringify({ state }),
-        });
+    const Atmosphere = () => (
+      <React.Fragment>
+        <div className="crt-haze"/>
+        <div className="crt-noise"/>
+      </React.Fragment>
+    );
 
-        if (res.ok) {
-          statusEl.textContent = `Turned ${state}`;
-          statusEl.className = 'status ok';
-        } else {
-          const data = await res.json();
-          statusEl.textContent = `Error: ${data.error}`;
-          statusEl.className = 'status error';
-        }
-      } catch (err) {
-        statusEl.textContent = 'Could not reach backend';
-        statusEl.className = 'status error';
-      } finally {
-        buttons.forEach(b => b.disabled = false);
+    const Section = ({ id, title, right }) => (
+      <div className="crt-section">
+        <span className="num">{id}</span>
+        <span>{title}</span>
+        {right && <span style={{color:'var(--crt-text-faint)', marginLeft:6}}>{right}</span>}
+      </div>
+    );
+
+    const Tabs = ({ active = 'dev' }) => {
+      const items = [
+        { k:'dash', label:'DASH', icon:(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg>) },
+        { k:'dev',  label:'DEV',  icon:(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>) },
+        { k:'sens', label:'SENS', icon:(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 12h4l2-6 4 12 2-8 2 4h6"/></svg>) },
+        { k:'rooms',label:'ROOM', icon:(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M3 21V9l9-6 9 6v12"/><path d="M3 13h18M12 3v18"/></svg>) },
+        { k:'auto', label:'AUTO', icon:(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15.5M6 8.5V15.5M8.5 18H15.5M18 8.5V15.5"/></svg>) },
+        { k:'sys',  label:'SYS',  icon:(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/><circle cx="7" cy="7" r="0.8" fill="currentColor"/><circle cx="7" cy="17" r="0.8" fill="currentColor"/></svg>) },
+        { k:'engr', label:'ENGR', icon:(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M4 18L9 13L13 17L20 6"/><path d="M14 6H20V12"/></svg>) },
+      ];
+      return (
+        <div className="crt-tabs">
+          {items.map(it => (
+            <div key={it.k} className={`crt-tab ${active===it.k?'active':''}`}>
+              {it.icon}
+              <span>{it.label}</span>
+            </div>
+          ))}
+        </div>
+      );
+    };
+
+    const Bar = ({ pct = 50 }) => (
+      <div className="crt-bar"><i style={{width:`${pct}%`}}></i></div>
+    );
+
+    const SegBar = ({ count = 12, on = 8, warn = 0 }) => (
+      <div className="crt-segbar">
+        {Array.from({length:count}).map((_,i) => {
+          const cls = i < on ? 'on' : i < on + warn ? 'warn' : '';
+          return <i key={i} className={cls}/>;
+        })}
+      </div>
+    );
+
+    const Tag = ({ kind = '', children }) => <span className={`crt-tag ${kind}`}>{children}</span>;
+    const LED = ({ kind = 'on' }) => <span className={`crt-led ${kind === 'on' ? '' : kind}`}></span>;
+    const Kicker = ({ children, style }) => <div className="crt-kicker" style={style}>{children}</div>;
+
+    const Sweep = () => (
+      <div style={{position:'absolute', inset:0, pointerEvents:'none', overflow:'hidden'}}>
+        <div style={{
+          position:'absolute', left:0, right:0, height:60,
+          background:'linear-gradient(to bottom, transparent, rgba(215,255,0,0.06), transparent)',
+          animation:'crt-scan 5s linear infinite',
+        }}/>
+      </div>
+    );
+
+    const Spark = ({ pts = '', stroke = 'var(--crt-green)', height = 28 }) => (
+      <svg viewBox="0 0 100 30" preserveAspectRatio="none" style={{width:'100%', height, display:'block'}}>
+        <polyline points={pts} fill="none" stroke={stroke} strokeWidth="1" vectorEffect="non-scaling-stroke"
+          style={{filter:'drop-shadow(0 0 2px rgba(215,255,0,0.6))'}}/>
+      </svg>
+    );
+
+    function genSeries(n=40, seed=1, base=15, amp=10) {
+      const out = [];
+      let v = base, prev = seed;
+      for (let i = 0; i < n; i++) {
+        prev = (prev * 9301 + 49297) % 233280;
+        v = base + Math.sin(i*0.5+seed)*amp*0.6 + (prev/233280 - 0.5)*amp;
+        v = Math.max(2, Math.min(28, v));
+        out.push(`${(i/(n-1))*100},${30-v}`);
       }
+      return out.join(' ');
     }
-  </script>
 
+    // ── Dial (decorative rotary knob) ────────────────────────────────────────
+    const Dial = ({ value=64, label='LVL' }) => (
+      <div style={{position:'relative', width:80, height:80, flex:'0 0 auto'}}>
+        <svg viewBox="0 0 100 100" style={{position:'absolute', inset:0}}>
+          <g fill="none" stroke="var(--crt-line-2)" strokeWidth="1">
+            <circle cx="50" cy="50" r="44"/>
+            <circle cx="50" cy="50" r="34" strokeDasharray="2 2"/>
+          </g>
+          {Array.from({length:24}).map((_,i)=>{
+            const a = (i*15-90)*Math.PI/180;
+            const x1=50+Math.cos(a)*44, y1=50+Math.sin(a)*44;
+            const x2=50+Math.cos(a)*40, y2=50+Math.sin(a)*40;
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--crt-line-bright)" strokeWidth="0.8"/>;
+          })}
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--crt-green)" strokeWidth="1.5"
+            strokeDasharray={`${(value/100)*276} 999`} transform="rotate(-90 50 50)"
+            style={{filter:'drop-shadow(0 0 3px var(--crt-green))'}}/>
+          <g transform={`rotate(${value*2.7-135} 50 50)`}>
+            <line x1="50" y1="50" x2="50" y2="14" stroke="var(--crt-green)" strokeWidth="1.5"
+              style={{filter:'drop-shadow(0 0 3px var(--crt-green))'}}/>
+            <circle cx="50" cy="14" r="2" fill="var(--crt-green)"/>
+          </g>
+          <circle cx="50" cy="50" r="4" fill="var(--crt-bg)" stroke="var(--crt-green-dim)" strokeWidth="0.8"/>
+        </svg>
+        <div style={{position:'absolute', inset:0, display:'flex', flexDirection:'column',
+          alignItems:'center', justifyContent:'center', pointerEvents:'none', marginTop:14}}>
+          <span style={{fontFamily:'var(--term)', fontSize:18, color:'var(--crt-green)',
+            textShadow:'0 0 6px var(--crt-green)'}}>{value}</span>
+          <span className="crt-kicker" style={{fontSize:7}}>{label}</span>
+        </div>
+      </div>
+    );
+
+    // ── Real device controls ─────────────────────────────────────────────────
+
+    const LampControl = ({ onSend, status, loading, lastState }) => (
+      <div>
+        <div style={{display:'flex', gap:12, alignItems:'center', marginBottom:8}}>
+          <Dial value={64} label="LUMENS"/>
+          <div style={{flex:1, display:'flex', flexDirection:'column', gap:8}}>
+            <div>
+              <Kicker style={{marginBottom:4}}>POWER RELAY</Kicker>
+              <div style={{display:'flex', gap:6}}>
+                <button
+                  className="crt-btn"
+                  disabled={!!loading}
+                  onClick={() => onSend('lamp', 'ON')}
+                  style={{flex:1, justifyContent:'center',
+                    ...(lastState==='ON' ? {borderColor:'var(--crt-green)', background:'rgba(215,255,0,0.14)'} : {})}}>
+                  ▶ ON
+                </button>
+                <button
+                  className="crt-btn danger"
+                  disabled={!!loading}
+                  onClick={() => onSend('lamp', 'OFF')}
+                  style={{flex:1, justifyContent:'center',
+                    ...(lastState==='OFF' ? {borderColor:'var(--crt-red)', background:'rgba(255,59,47,0.14)'} : {})}}>
+                  ■ OFF
+                </button>
+              </div>
+            </div>
+            <div>
+              <div style={{display:'flex', justifyContent:'space-between'}}>
+                <Kicker>CCT // 4200K</Kicker>
+                <span style={{fontSize:8, color:'var(--crt-text-faint)'}}>WARM ▸ COOL</span>
+              </div>
+              <Bar pct={42}/>
+            </div>
+          </div>
+        </div>
+        {status && (
+          <div style={{
+            fontSize:8, letterSpacing:'0.14em', padding:'4px 6px',
+            borderTop:'1px dashed var(--crt-line)',
+            color: status.startsWith('ERR') ? 'var(--crt-red)' : 'var(--crt-green)',
+            textShadow: status.startsWith('ERR') ? '0 0 4px var(--crt-red)' : '0 0 4px rgba(215,255,0,0.5)',
+          }}>
+            {'> '}{status}
+          </div>
+        )}
+        <div style={{display:'flex', gap:3, marginTop:8, paddingTop:6, borderTop:'1px dashed var(--crt-line)'}}>
+          {['NORM', 'READ', 'DIM', 'SCENE'].map((s,i) => (
+            <span key={s} className={`crt-tag ${i===0?'on':''}`} style={{flex:1, justifyContent:'center'}}>{s}</span>
+          ))}
+        </div>
+      </div>
+    );
+
+    const MotorControl = ({ onSend, status, loading, lastState }) => (
+      <div>
+        <div style={{display:'flex', gap:12, alignItems:'center', marginBottom:8}}>
+          <Dial value={48} label="RPM·48%"/>
+          <div style={{flex:1, display:'flex', flexDirection:'column', gap:8}}>
+            <div>
+              <Kicker style={{marginBottom:4}}>DRIVE RELAY</Kicker>
+              <div style={{display:'flex', gap:6}}>
+                <button
+                  className="crt-btn"
+                  disabled={!!loading}
+                  onClick={() => onSend('motor', 'ON')}
+                  style={{flex:1, justifyContent:'center',
+                    ...(lastState==='ON' ? {borderColor:'var(--crt-green)', background:'rgba(215,255,0,0.14)'} : {})}}>
+                  ▶ ON
+                </button>
+                <button
+                  className="crt-btn danger"
+                  disabled={!!loading}
+                  onClick={() => onSend('motor', 'OFF')}
+                  style={{flex:1, justifyContent:'center',
+                    ...(lastState==='OFF' ? {borderColor:'var(--crt-red)', background:'rgba(255,59,47,0.14)'} : {})}}>
+                  ■ OFF
+                </button>
+              </div>
+            </div>
+            <div>
+              <div style={{display:'flex', justifyContent:'space-between'}}>
+                <Kicker>DIR // CW</Kicker>
+                <div style={{display:'flex', gap:2}}>
+                  <span className="crt-tag on">CW</span>
+                  <span className="crt-tag">CCW</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <Kicker>TORQUE // 2.4 N·m</Kicker>
+              <SegBar count={16} on={9} warn={2}/>
+            </div>
+          </div>
+        </div>
+        {status && (
+          <div style={{
+            fontSize:8, letterSpacing:'0.14em', padding:'4px 6px',
+            borderTop:'1px dashed var(--crt-line)',
+            color: status.startsWith('ERR') ? 'var(--crt-red)' : 'var(--crt-green)',
+            textShadow: status.startsWith('ERR') ? '0 0 4px var(--crt-red)' : '0 0 4px rgba(215,255,0,0.5)',
+          }}>
+            {'> '}{status}
+          </div>
+        )}
+        <div style={{borderTop:'1px dashed var(--crt-line)', paddingTop:6, marginTop:8}}>
+          <div style={{display:'flex', justifyContent:'space-between'}}>
+            <Kicker>RPM TRACE // 60S</Kicker>
+            <Kicker style={{color:'var(--crt-amber)'}}>Δ +3.2%</Kicker>
+          </div>
+          <Spark pts={genSeries(50, 7, 13, 6)} stroke="var(--crt-amber)"/>
+        </div>
+      </div>
+    );
+
+    // ── Mock placeholder controls ────────────────────────────────────────────
+
+    const PlaceholderControl = ({ kind }) => {
+      const variants = {
+        door: (
+          <div style={{display:'flex', gap:8, alignItems:'center'}}>
+            <svg viewBox="0 0 60 40" width="60" height="40">
+              <rect x="2" y="2" width="56" height="34" fill="none" stroke="var(--crt-green-dim)" strokeWidth="1"/>
+              <path d="M2 14 L58 14 M2 22 L58 22 M2 30 L58 30" stroke="var(--crt-line-bright)" strokeWidth="0.6"/>
+              <path d="M40 18 L48 18 L48 22 L40 22 Z" fill="var(--crt-amber-dim)" stroke="var(--crt-amber)" strokeWidth="0.6"/>
+            </svg>
+            <div style={{flex:1}}>
+              <SegBar count={10} on={3}/>
+              <div style={{display:'flex', justifyContent:'space-between', marginTop:5, fontSize:8, color:'var(--crt-text-faint)'}}>
+                <span>CLOSED</span><span className="crt-glow">30%</span><span>OPEN</span>
+              </div>
+            </div>
+          </div>
+        ),
+        blinds: (
+          <div style={{display:'flex', gap:8, alignItems:'center'}}>
+            <svg viewBox="0 0 60 40" width="60" height="40">
+              <rect x="4" y="2" width="52" height="36" fill="none" stroke="var(--crt-green-dim)"/>
+              {[8,14,20,26,32].map(y=>(<line key={y} x1="6" x2="54" y1={y} y2={y} stroke="var(--crt-green)" opacity={(y-6)/30} strokeWidth="1.5"/>))}
+            </svg>
+            <div style={{flex:1}}>
+              <Bar pct={70}/>
+              <Kicker style={{marginTop:4}}>TILT 70° // POS 40%</Kicker>
+            </div>
+          </div>
+        ),
+        hvac: (
+          <div style={{display:'flex', gap:8, alignItems:'center'}}>
+            <svg viewBox="0 0 60 40" width="60" height="40">
+              <circle cx="30" cy="20" r="14" fill="none" stroke="var(--crt-cyan-dim)"/>
+              <path d="M30 6 L30 34 M16 20 L44 20 M20 10 L40 30 M40 10 L20 30" stroke="var(--crt-cyan)" strokeWidth="0.8"/>
+              <circle cx="30" cy="20" r="3" fill="var(--crt-cyan)"/>
+            </svg>
+            <div style={{flex:1}}>
+              <div style={{display:'flex', justifyContent:'space-between'}}>
+                <Kicker>TARGET</Kicker>
+                <span className="crt-glow-cyan" style={{fontFamily:'var(--term)', fontSize:14}}>21.0°C</span>
+              </div>
+              <SegBar count={14} on={9}/>
+            </div>
+          </div>
+        ),
+        cam: (
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:4}}>
+            {['CAM_01 FRONT', 'CAM_02 GARAGE'].map((c,i) => (
+              <div key={c} style={{aspectRatio:'16/9', background:'#080a05', border:'1px solid var(--crt-line-2)',
+                position:'relative', overflow:'hidden'}}>
+                <div className="crt-grid-bg" style={{position:'absolute', inset:0, opacity:0.4}}/>
+                <div style={{position:'absolute', top:2, left:3, fontSize:7, color:'var(--crt-text-dim)', letterSpacing:'0.14em'}}>● REC {c}</div>
+                <div style={{position:'absolute', bottom:2, right:3, fontSize:7, color:'var(--crt-text-faint)'}}>23:14:0{i+2}</div>
+                <div style={{position:'absolute', inset:'25% 30%', border:'1px solid var(--crt-amber-dim)', boxShadow:'0 0 4px rgba(255,176,0,0.3)'}}/>
+              </div>
+            ))}
+          </div>
+        ),
+        pump: (
+          <div style={{display:'flex', gap:8, alignItems:'center'}}>
+            <svg viewBox="0 0 60 40" width="60" height="40">
+              <circle cx="30" cy="20" r="13" fill="none" stroke="var(--crt-green-dim)"/>
+              <path d="M30 7 L34 14 L26 14 Z M30 33 L34 26 L26 26 Z" fill="var(--crt-green)" opacity="0.8"/>
+              <circle cx="30" cy="20" r="3" fill="var(--crt-green)"/>
+            </svg>
+            <div style={{flex:1}}>
+              <Kicker>FLOW // 1.4 L/MIN</Kicker>
+              <Spark pts={genSeries(28, 11, 14, 5)}/>
+            </div>
+          </div>
+        ),
+        solar: (
+          <div>
+            <div style={{display:'flex', justifyContent:'space-between', alignItems:'baseline'}}>
+              <span className="crt-readout crt-glow-amber" style={{fontSize:22}}>+2.84<span className="unit" style={{color:'var(--crt-amber)'}}>kW</span></span>
+              <Kicker style={{color:'var(--crt-amber)'}}>HARVEST // 14.2 kWh/D</Kicker>
+            </div>
+            <div style={{display:'grid', gridTemplateColumns:'repeat(8, 1fr)', gap:2, marginTop:6}}>
+              {Array.from({length:8}).map((_,i) => (
+                <div key={i} style={{aspectRatio:'1', border:'1px solid var(--crt-amber-dim)',
+                  background:`rgba(255,176,0,${0.08+(i%3)*0.08})`}}/>
+              ))}
+            </div>
+          </div>
+        ),
+        battery: (
+          <div>
+            <div style={{display:'flex', justifyContent:'space-between'}}>
+              <span className="crt-readout">74<span className="unit">%</span></span>
+              <div style={{textAlign:'right'}}>
+                <Kicker>CYCLE 412</Kicker>
+                <div className="crt-glow" style={{fontSize:9, marginTop:2}}>EST. 8H 12M</div>
+              </div>
+            </div>
+            <SegBar count={20} on={15} warn={0}/>
+          </div>
+        ),
+        server: (
+          <div>
+            <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:6}}>
+              <div><Kicker>CPU</Kicker><Bar pct={28}/></div>
+              <div><Kicker>NET I/O</Kicker><Bar pct={62}/></div>
+              <div><Kicker>MEM</Kicker><Bar pct={47}/></div>
+              <div><Kicker>TEMP // 48°C</Kicker><Bar pct={48}/></div>
+            </div>
+          </div>
+        ),
+      };
+      return variants[kind] || null;
+    };
+
+    // ── Device card wrapper ──────────────────────────────────────────────────
+
+    const DeviceCard = ({ id, name, type, status='ON', tags=[], children, alert=false }) => (
+      <div className="crt-panel bracketed">
+        <div className="crt-panel-head">
+          <div style={{display:'flex', gap:8, alignItems:'center'}}>
+            <span className="id">{id}</span>
+            <span style={{color:'var(--crt-text)'}}>{name}</span>
+          </div>
+          <div className="right">
+            {alert && <Tag kind="err">ALERT</Tag>}
+            <Tag kind={status==='ON'?'on':status==='OFFLINE'?'err':status==='MOCK'?'':'warn'}>{status}</Tag>
+          </div>
+        </div>
+        <div style={{padding:'8px 10px'}}>
+          <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8}}>
+            <Kicker>{type}</Kicker>
+            <div style={{display:'flex', gap:4}}>{tags.map((t,i)=><Tag key={i}>{t}</Tag>)}</div>
+          </div>
+          {children}
+          <div style={{marginTop:8, paddingTop:6, borderTop:'1px dashed var(--crt-line)',
+            display:'grid', gridTemplateColumns:'repeat(4, 1fr)', gap:4, fontSize:7, color:'var(--crt-text-faint)', letterSpacing:'0.14em'}}>
+            <div><div>UP</div><span className="crt-glow" style={{fontSize:9}}>14:21H</span></div>
+            <div><div>SIG</div>
+              <div className="crt-segbar" style={{height:4, marginTop:3}}>
+                {[1,1,1,1,0].map((v,ii)=><i key={ii} className={v?'on':''}/>)}
+              </div>
+            </div>
+            <div><div>ENG</div><span className="crt-glow" style={{fontSize:9}}>1.2W</span></div>
+            <div><div>MESH</div><span className="crt-glow" style={{fontSize:9}}>OK</span></div>
+          </div>
+        </div>
+      </div>
+    );
+
+    // ── Devices Screen ────────────────────────────────────────────────────────
+
+    const DevicesScreen = () => {
+      const [loading,     setLoading]     = useState(null);
+      const [lampStatus,  setLampStatus]  = useState('');
+      const [motorStatus, setMotorStatus] = useState('');
+      const [lampState,   setLampState]   = useState(null);
+      const [motorState,  setMotorState]  = useState(null);
+
+      const onSend = async (device, state) => {
+        setLoading(device);
+        if (device === 'lamp')  setLampStatus('TRANSMITTING...');
+        if (device === 'motor') setMotorStatus('TRANSMITTING...');
+
+        try {
+          const res = await fetch(`${BACKEND_URL}/api/${device}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-secret': API_SECRET,
+            },
+            body: JSON.stringify({ state }),
+          });
+
+          if (res.ok) {
+            if (device === 'lamp')  { setLampState(state);  setLampStatus(`ACK :: STATE ${state}`); }
+            if (device === 'motor') { setMotorState(state); setMotorStatus(`ACK :: STATE ${state}`); }
+          } else {
+            const data = await res.json();
+            if (device === 'lamp')  setLampStatus(`ERR :: ${data.error || 'REJECTED'}`);
+            if (device === 'motor') setMotorStatus(`ERR :: ${data.error || 'REJECTED'}`);
+          }
+        } catch (err) {
+          if (device === 'lamp')  setLampStatus('ERR :: NO SIGNAL');
+          if (device === 'motor') setMotorStatus('ERR :: NO SIGNAL');
+        } finally {
+          setLoading(null);
+        }
+      };
+
+      return (
+        <div className="crt-screen">
+          <TopBar/>
+          <Sweep/>
+
+          {/* Filter row */}
+          <div style={{padding:'10px 12px 0'}}>
+            <div className="crt-panel" style={{padding:'6px 8px', display:'flex', alignItems:'center', gap:8}}>
+              <span style={{color:'var(--crt-green)', textShadow:'0 0 4px var(--crt-green)'}}>{'>'}</span>
+              <span style={{flex:1, color:'var(--crt-text-dim)', fontSize:10, letterSpacing:'0.14em'}}>QUERY :: device.* WHERE state ≠ NULL</span>
+              <span className="crt-pulse" style={{color:'var(--crt-green)'}}>_</span>
+            </div>
+            <div style={{display:'flex', gap:4, marginTop:6, flexWrap:'wrap'}}>
+              <Tag kind="on">ALL · 16</Tag>
+              <Tag>ACTIVE · 02</Tag>
+              <Tag kind="warn">MOCK · 14</Tag>
+            </div>
+          </div>
+
+          {/* Real devices */}
+          <Section id="02.A" title="Connected // Active Cells" right="// 02 OF 16"/>
+          <div style={{padding:'0 12px', display:'grid', gap:8}}>
+            <DeviceCard id="DEV_01" name="LAMP // KITCHEN" type="// SMART_LAMP · MESH" tags={['LIVE','GRP_LIVING']}>
+              <LampControl
+                onSend={onSend}
+                status={lampStatus}
+                loading={loading}
+                lastState={lampState}
+              />
+            </DeviceCard>
+            <DeviceCard id="DEV_02" name="MOTOR // WORKSHOP" type="// BLDC_MOTOR · 24V" tags={['LIVE','GRP_WORK']} alert>
+              <MotorControl
+                onSend={onSend}
+                status={motorStatus}
+                loading={loading}
+                lastState={motorState}
+              />
+            </DeviceCard>
+          </div>
+
+          {/* Mock future devices */}
+          <Section id="02.B" title="Mock Modules // Future Cells" right="// 14 PLACEHOLDERS"/>
+          <div style={{padding:'0 12px', display:'grid', gap:8}}>
+            <DeviceCard id="DEV_03" name="GARAGE DOOR"     type="// ACTUATOR · 12V"  status="MOCK"><PlaceholderControl kind="door"/></DeviceCard>
+            <DeviceCard id="DEV_04" name="BLINDS // BEDROOM" type="// SHADE_DRIVE"   status="MOCK"><PlaceholderControl kind="blinds"/></DeviceCard>
+            <DeviceCard id="DEV_05" name="HVAC // CLIMATE" type="// VAV_CTRL"         status="MOCK"><PlaceholderControl kind="hvac"/></DeviceCard>
+            <DeviceCard id="DEV_06" name="CAMERA ARRAY"   type="// CCTV · 4CH"        status="MOCK"><PlaceholderControl kind="cam"/></DeviceCard>
+            <DeviceCard id="DEV_07" name="WATER PUMP"     type="// CIRC_PUMP"          status="MOCK"><PlaceholderControl kind="pump"/></DeviceCard>
+            <DeviceCard id="DEV_08" name="SOLAR ARRAY"    type="// PV_INVERTER"        status="MOCK"><PlaceholderControl kind="solar"/></DeviceCard>
+            <DeviceCard id="DEV_09" name="BATTERY BANK"   type="// LIFEPO4 · 14kWh"   status="MOCK"><PlaceholderControl kind="battery"/></DeviceCard>
+            <DeviceCard id="DEV_10" name="SERVER RACK"    type="// COMPUTE NODE"       status="MOCK"><PlaceholderControl kind="server"/></DeviceCard>
+
+            {/* Compact 2-column placeholders */}
+            <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginBottom:8}}>
+              {[
+                ['DEV_11','SMART LOCK','// EUROCYL'],
+                ['DEV_12','ALARM SYS', '// PIR · 8Z'],
+                ['DEV_13','IRRIGATION','// 6-ZONE'],
+                ['DEV_14','AMB. LIGHT','// LED_STRIP'],
+                ['DEV_15','WS_FAN',    '// EXTRACTOR'],
+                ['DEV_16','WX_STATION','// ANEM·BAR'],
+              ].map(([id,name,type]) => (
+                <div key={id} className="crt-panel bracketed" style={{padding:'8px'}}>
+                  <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:4}}>
+                    <span style={{fontSize:9, letterSpacing:'0.16em'}}>{name}</span>
+                    <Tag>MOCK</Tag>
+                  </div>
+                  <Kicker>{id} {type}</Kicker>
+                  <div style={{marginTop:6, display:'flex', alignItems:'center', gap:6}}>
+                    <LED kind="off"/>
+                    <SegBar count={8} on={0}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Tabs active="dev"/>
+        </div>
+      );
+    };
+
+    // ── Root ─────────────────────────────────────────────────────────────────
+
+    function App() {
+      return (
+        <div className="crt">
+          <Atmosphere/>
+          <DevicesScreen/>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
 </body>
 </html>
